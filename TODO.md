@@ -1,8 +1,8 @@
-# AutoTrimps Plus — where we left off (2026-11-25, night)
+# AutoTrimps Plus — where work stands (2026-12-01)
 
 ## Status
-- 0.1.1 committed and released (checked in the Steam game: AutoTrimps runs locally, the start line shows).
-- 0.2.0 written, not committed yet: the switch, the run planner, Masteries, 77 recommended settings. Tests (25).
+- 0.2.0 released (2026-11-25): the switch, the run planner, Masteries, 77 recommended settings. Tests (25).
+- Nothing open.
 
 ## To watch in the game (0.2.0)
 - The log line "AT+: this run is …, next run: …" after each portal, and that AutoTrimps portals into it.
