@@ -23,4 +23,4 @@
 ## Later
 - Achievement hunter: after a full automated run, list the achievements still missing and add what gets them.
 - Universe 2 (opens at Fluffy E8L10, see GAME_NOTES.md).
-- Hub listing (docs/HUB_BRIEF.md).
+- Hub listing (card written from the README; hub `MAINTAINING.md`, "Adding a project").
