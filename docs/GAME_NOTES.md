@@ -121,7 +121,14 @@ Lead +300% (Z180), Corrupted +200% (Z190), Domination +100% (Z215).
 - AutoTrimps' setting values are read with `getPageSetting(id, universe)` and written with
   `setPageSetting(id, value, universe)` (vendor/autotrimps/modules/utils.js), which saves all settings to
   `localStorage.atSettings`. Settings that exist in both universes keep a separate value for U2.
-- AutoTrimps writes to the game log through its own `debug(text, type)`. With no type the line always shows.
+- AutoTrimps writes to the game log through its own `debug(text, type)` (utils.js). A line with no type always
+  goes to the console, but is kept out of the game log during a time warp (`usingRealTimeOffline`); only some
+  types (`offline`, `maps`, `challenge`…) show then. That's why `ATP.say` holds its lines until the warp ends.
+- **How AutoTrimps portals** (modules/portal.js): "Helium Challenges" portals as soon as no challenge is
+  active, into `heliumChallenge` (`'Off'` = no challenge; `'None'` would never portal). "Helium Per Hour"
+  portals when helium per hour drops by the buffer, after voids with "Portal: After Voids", into
+  `heliumHourChallenge` (`'None'` = no challenge), never before `heliumHrDontPortalBefore`. With
+  `dailyPortalStart` on, it portals into the oldest open Daily instead, if any.
 - "Unique Map Unlocks" (on by default) already runs The Block, The Wall, Dimension of Anger, Trimple of Doom and
   The Prison for their unlocks, and a challenge's completion map is run while that challenge is active
   (`mapData.challenges` in mapFunctions.js).

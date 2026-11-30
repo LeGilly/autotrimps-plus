@@ -1,30 +1,16 @@
 # Maintaining AutoTrimps Plus
 
-> **Start with the hub's `MAINTAINING.md`** (repo `LeGilly.github.io`, or
-> https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md): how the owner works, versions and
-> releases, and how tests run. This file only covers what's specific to AutoTrimps Plus.
->
-> Like Frozen Cookies Plus this is **not a website**: it's a local mod for Trimps on Steam, so the
-> legilly.com site rules (content security policy, shared bar and themes, GitHub Pages) don't apply.
+> **Start with the hub's [`MAINTAINING.md`](https://github.com/LeGilly/LeGilly.github.io/blob/main/MAINTAINING.md)**
+> (repo `LeGilly.github.io`), including its "Game mods" section. This file only covers what's specific to
+> AutoTrimps Plus.
 
-Also read: [`docs/GAME_NOTES.md`](docs/GAME_NOTES.md) (game facts verified in the code),
+Also read: [`docs/GAME_NOTES.md`](docs/GAME_NOTES.md) (game and AutoTrimps facts verified in the code),
 [`docs/AT_GAP_ANALYSIS.md`](docs/AT_GAP_ANALYSIS.md) (what AutoTrimps leaves to the player, and so what this
-mod has to do) and [`TODO.md`](TODO.md) (where work stands). [`docs/HUB_BRIEF.md`](docs/HUB_BRIEF.md)
-describes the project for the hub.
+mod has to do) and [`TODO.md`](TODO.md) (where work stands).
 
-## How the owner works on AT+
-
-The same as on Frozen Cookies Plus (its `MAINTAINING.md`, "How the owner works on FC+"), in short:
-
-- **Folder:** `Documents\GitHub\autotrimps-plus`. He commits and pushes with GitHub Desktop; never do it for
-  him. Write the files into the folder, read them back and diff.
-- **Every change he will commit is a new version:** `version` in `mods.js`, a `CHANGELOG.md` entry (a test
-  checks they match), README when behaviour changes, run the whole suite, then a one-line commit summary
-  (`0.2.0 : …`).
-- **Answer from the game code** (`.game/`) and AutoTrimps' code (`vendor/autotrimps/`), not from memory, and
-  say what you checked. Bigger or debatable changes: options with numbers, then wait for his go.
-- **Goal:** completely hands-off, from a new save to the end, then every achievement. Universe 1 first
-  (decided 2026-11-25); Universe 2 later.
+**Goal:** completely hands-off, from a new save to the end, then every achievement. Universe 1 first
+(decided 2026-11-25); Universe 2 later. Answer questions from the game code (`.game/`) and AutoTrimps' code
+(`vendor/autotrimps/`).
 
 ## Decisions
 
@@ -33,19 +19,19 @@ The same as on Frozen Cookies Plus (its `MAINTAINING.md`, "How the owner works o
   isn't in the folder to compare) and loading it live from SadAugust's site at every launch (an AutoTrimps
   change could silently break a hands-off run, and the mod would run code nobody reviewed).
 - **Base fork: SadAugust/AutoTrimps**, the one still maintained (Zorn192's stopped in 2024).
-- **Files of our own are prefixed `atp_`** (like `fcp_` in FC+), the repo is `autotrimps-plus`.
+- **Files of our own are prefixed `atp_`**, the repo is `autotrimps-plus`.
 - **2026-11-25 — 0.2.0 choices (owner):** AT+ is **on at install** (switch at the top of AutoTrimps' Core tab);
   normal runs use the **best helium challenge**, with **Dailies** run as they come; a managed setting changed by
   hand is **put back** (to change one, switch AT+ off). Visual settings (themes, AutoTrimps' Display tab, game
   options) are never managed: the owner changes those freely.
 - **Run order (0.2.0, reviewed with the owner against player recommendations):** unlock runs once the highest
   zone is 10 past their completion zone > Dailies (one expiring today first, even before an unlock run) > the
-  best helium challenge by **total helium earned**, the players' thresholds (Steam discussion, see GAME_NOTES),
-  plus its zone reached; Lead also needs Headstart I. Watch is left out (Lead pays more at the same zone).
+  best helium challenge by **total helium earned**, the players' thresholds (see GAME_NOTES), plus its zone
+  reached; Lead also needs Headstart I. Watch is left out (Lead pays more at the same zone).
   Toxicity runs without stack farming for now (AutoTrimps' Toxicity settings are a later step).
-- **Masteries (0.2.0):** the owner's community list (screenshot) for tiers 1–9, the "Full Mastery / Dark
-  Essence" guide's Helium order for tier 10 (its tiers 7–9 match the list). Headstart I–II and Hyperspeed I–II
-  are rushed (`ATP.MASTERY_RUSH`), as players buy them early.
+- **Masteries (0.2.0):** the owner's community list for tiers 1–9, the "Full Mastery / Dark Essence" guide's
+  Helium order for tier 10 (see GAME_NOTES). Headstart I–II and Hyperspeed I–II are rushed
+  (`ATP.MASTERY_RUSH`), as players buy them early.
 - **No outside requests.** AutoTrimps would fetch jQuery, select2, Quiaaaa's graphs and the void map clarifier
   from other sites; the first two are bundled (`vendor/lib`, the exact versions AutoTrimps asks for), the
   last two are skipped. A test fails if anything outside localhost is requested.
@@ -69,8 +55,6 @@ The same as on Frozen Cookies Plus (its `MAINTAINING.md`, "How the owner works o
 | `.github/workflows/` | `tests.yml` (every push), `release.yml` (a release when the version is new) |
 | `docs/at-settings-catalogue.csv` | Every AutoTrimps setting with its defaults and AutoTrimps' own recommendation (2026-11-25, v7.2.8) |
 
-`Steam/`, `dist/` and `.game/` are build output and ignored by git.
-
 ## How the mod loads (Steam)
 
 - The Steam app is NW.js. Its `index.html` loads the game (`combo.js`), then `mods/mods.js` with a plain
@@ -84,19 +68,11 @@ The same as on Frozen Cookies Plus (its `MAINTAINING.md`, "How the owner works o
 
 ## Rules for the code
 
-- **Don't edit AutoTrimps' files.** Change what it does through its settings (`ATP.setSetting`, which only
-  writes when the value changes) or by wrapping its global functions from `atp_` files. Updating AutoTrimps
-  then stays `tools/update-at.mjs` plus a check of what we wrap.
-- **Two bots, one game:** before adding an action, check whether AutoTrimps already does it, and if so drive
-  it through its setting instead of doing it a second time.
-- The mod never downloads code. Keep it that way.
-- **How AutoTrimps portals** (modules/portal.js), which the planner relies on: "Helium Challenges" portals as
-  soon as no challenge is active, into `heliumChallenge` (`'Off'` = no challenge; `'None'` would never portal);
-  "Helium Per Hour" portals when helium per hour drops by the buffer, after voids with "Portal: After Voids",
-  into `heliumHourChallenge` (`'None'` = no challenge), never before `heliumHrDontPortalBefore`; with
-  `dailyPortalStart` on, it portals into the oldest open Daily instead, if any. The setting must describe how
-  the **current** run ends and the challenge the **next** one, so the planner treats the challenge being run
-  as done when choosing the next.
+- Change what AutoTrimps does through its settings (`ATP.setSetting`, which only writes when the value
+  changes) or by wrapping its global functions from `atp_` files.
+- The planner relies on how AutoTrimps portals (GAME_NOTES, "AutoTrimps behaviour worth knowing"): the
+  settings describe how the **current** run ends and the challenge of the **next** one, so the planner treats
+  the challenge being run as done when choosing the next.
 - New AutoTrimps settings to manage: add them to `ATP.BASELINE` with the label of the option (not its number);
   `settings.spec.mjs` fails if an id or a label doesn't exist in AutoTrimps.
 - New file in `src/`: add it to `ATP_BOOT.scripts` in `mods.js`, after `atp_core.js`.
@@ -105,18 +81,15 @@ The same as on Frozen Cookies Plus (its `MAINTAINING.md`, "How the owner works o
 
 - Version: `version` in `mods.js`, shown in the game log at start. A test checks it matches the newest
   `CHANGELOG.md` entry and the built files.
-- Push to `main` → "Tests" runs → if it passes, "Release" builds the mod and creates release `vX.Y.Z` with
-  `autotrimps-plus-X.Y.Z.zip` attached, its notes taken from the changelog. A push without a new version
-  creates nothing.
-- The owner installs by unzipping the release into `…\steamapps\common\Trimps\mods\` (replacing `mods.js` and
-  the `autotrimps-plus` folder).
+- Release zip: `autotrimps-plus-X.Y.Z.zip`. The owner installs by unzipping it into
+  `…\steamapps\common\Trimps\mods\` (replacing `mods.js` and the `autotrimps-plus` folder).
 
 ## Testing
 
-How tests run (GitHub, locally, keeping them current) is in the hub's `MAINTAINING.md`, "Tests". Here
-`npm test` first builds the mod and downloads the game (`tools/get-game.mjs`: github.com/Trimps/Trimps.github.io,
-commit `b9edb1d` = 5.10.1, the Steam version), then loads `Steam/mods/mods.js` into it as the Steam app does.
-Every request outside localhost is refused, and noted once the mod has started.
+`npm test` first builds the mod and downloads the game (github.com/Trimps/Trimps.github.io, commit `b9edb1d`
+= 5.10.1, the Steam version), then loads `Steam/mods/mods.js` into it as the Steam app does. Every request
+outside localhost is refused, and noted once the mod has started. Run locally:
+`CHROME_PATH=/usr/bin/google-chrome npm test` (a few seconds).
 
 - `load.spec.mjs`: AutoTrimps and AT+ start from the mod folder with every module loaded and nothing fetched
   from the internet; the log line with both versions, held back during a time warp; `ATP.setSetting`.
@@ -132,16 +105,11 @@ Every request outside localhost is refused, and noted once the mod has started.
 - `vendor.spec.mjs`: AutoTrimps' files match the checksums in `vendor/autotrimps/SOURCE.txt`.
 - `version.spec.mjs`: version, changelog and built files agree.
 
-The tests can't run the Steam app itself; after a release, check once in the game.
-
-Run locally: `CHROME_PATH=/usr/bin/google-chrome npm test` (a few seconds at 0.1.0).
-
-- **Game time in tests:** `loadGame(page, { clock: true })` installs Playwright's fake clock, then
-  `page.clock.runFor(ms)` runs the game forward. On a new save that's about 0.4 s of real time per game minute
-  (an hour in ~25 s, measured 2026-11-25), slowing to ~1 s per game minute around zone 15–20. A new save
-  needs over 8 game hours (7+ minutes real) to reach zone 22, before its first portal: too slow for the
-  suite, so tests build game states instead (`setState` in planner.spec.mjs).
-- `play.spec.mjs` uses it: AutoTrimps gets a new save going within 3 game minutes.
+**Game time in tests:** `loadGame(page, { clock: true })` installs Playwright's fake clock, then
+`page.clock.runFor(ms)` runs the game forward. On a new save that's about 0.4 s of real time per game minute
+(an hour in ~25 s, measured 2026-11-25), slowing to ~1 s per game minute around zone 15–20. A new save
+needs over 8 game hours (7+ minutes real) to reach zone 22, before its first portal: too slow for the
+suite, so tests build game states instead (`setState` in planner.spec.mjs).
 
 ## Updating
 
